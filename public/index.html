@@ -3,434 +3,186 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#07102d">
-<title>Freshers 2026 | Check-In</title>
-
+<meta name="theme-color" content="#07112f">
+<title>Freshers 2026 — Check-In</title>
 <style>
-  :root{
-    --bg:#050d25;
-    --bg2:#07143a;
-    --text:#f5f7ff;
-    --muted:#aeb8d8;
-    --blue:#6575ff;
-    --cyan:#55d8ff;
-    --ok:#18e6c1;
-    --accent:#9aa8ff;
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: #07112f;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    color: #fff;
   }
 
-  *{
-    box-sizing:border-box;
-    -webkit-tap-highlight-color:transparent;
+  /* The artwork is the exact supplied 865×1536 composition.
+     It is kept inside a fixed, non-scrolling viewport. */
+  .page {
+    position: relative;
+    width: 100vw;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    background-image: url("./freshers-bg.png");
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: 100% 100%;
   }
 
-  html,body{
-    margin:0;
-    min-height:100%;
+  /* Loading/error states use the same composition without moving the page. */
+  .loading, .failure {
+    position: absolute;
+    left: 50%;
+    top: 59.7%;
+    transform: translate(-50%, -50%);
+    width: 80%;
+    text-align: center;
+    display: none;
+  }
+  .spinner {
+    width: 42px;
+    height: 42px;
+    margin: 0 auto 12px;
+    border: 3px solid rgba(255,255,255,.18);
+    border-top-color: #61e7ff;
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .failure {
+    color: #fff;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .failure button {
+    margin-top: 12px;
+    border: 1px solid rgba(111,126,255,.65);
+    border-radius: 999px;
+    background: rgba(20,30,90,.65);
+    color: #d7dcff;
+    padding: 9px 18px;
+    font-weight: 600;
   }
 
-  body{
-    min-height:100vh;
-    min-height:100dvh;
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
-    color:var(--text);
-    background:
-      radial-gradient(circle at 85% 8%, rgba(72,77,255,.28), transparent 27%),
-      radial-gradient(circle at 5% 90%, rgba(46,80,255,.22), transparent 25%),
-      linear-gradient(145deg,#03091d 0%,#071333 52%,#080e2d 100%);
-    display:flex;
-    justify-content:center;
-    overflow-x:hidden;
-    position:relative;
+  /* Dynamic number — positioned over the number area of the supplied artwork. */
+  .result {
+    position: absolute;
+    inset: 0;
+  }
+  .number {
+    position: absolute;
+    left: 25.1%;
+    width: 49.8%;
+    top: 55.5%;
+    height: 10.8%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(4.6rem, 18vw, 8.5rem);
+    line-height: 1;
+    font-weight: 800;
+    letter-spacing: .015em;
+    color: #f5f7ff;
+    text-shadow: 0 2px 10px rgba(0,0,0,.18);
+    pointer-events: none;
   }
 
-  body:before,
-  body:after{
-    content:"";
-    position:fixed;
-    width:180px;
-    height:180px;
-    border:1px solid rgba(83,116,255,.35);
-    border-radius:50%;
-    pointer-events:none;
+  /* Dynamic status pill. */
+  .status {
+    position: absolute;
+    left: 35.3%;
+    width: 29.4%;
+    top: 69.3%;
+    height: 4.4%;
+    min-height: 42px;
+    border: 2px solid #18e6d4;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    color: #1de8d5;
+    background: rgba(3, 26, 70, .18);
+    font-size: clamp(.9rem, 3.4vw, 1.25rem);
+    font-weight: 650;
+    white-space: nowrap;
+    box-shadow: 0 0 16px rgba(24,230,212,.06);
+  }
+  .check {
+    width: 23px;
+    height: 23px;
+    border-radius: 50%;
+    background: #1de8d5;
+    color: #061c3e;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 900;
   }
 
-  body:before{
-    top:-115px;
-    left:-75px;
-    box-shadow:0 0 0 35px rgba(83,116,255,.04);
+  .status.repeat {
+    border-color: #897cff;
+    color: #a99fff;
+    background: rgba(34,30,105,.22);
+    box-shadow: none;
+  }
+  .status.repeat .check {
+    background: #a99fff;
+    color: #1a1754;
   }
 
-  body:after{
-    right:-110px;
-    bottom:-105px;
-    box-shadow:0 0 0 35px rgba(83,116,255,.04);
+  .result-note {
+    position: absolute;
+    left: 15%;
+    width: 70%;
+    top: 77.1%;
+    text-align: center;
+    color: rgba(232,237,255,.78);
+    font-size: clamp(.85rem, 3.5vw, 1.15rem);
+    line-height: 1.35;
+    font-weight: 400;
   }
 
-  .page{
-    width:100%;
-    max-width:520px;
-    min-height:100vh;
-    min-height:100dvh;
-    padding:34px 24px 28px;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    text-align:center;
-    position:relative;
-    z-index:1;
-  }
+  .hidden { display: none !important; }
 
-  /* University header */
-  .university{
-    width:100%;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:13px;
-    margin-bottom:34px;
-  }
-
-  .logo{
-    width:76px;
-    height:76px;
-    border-radius:50%;
-    border:2px solid rgba(235,240,255,.9);
-    background:radial-gradient(circle,#fff 0 58%,#dbe2ff 59% 63%,#19275e 64%);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    color:#18255b;
-    font-weight:900;
-    font-size:22px;
-    box-shadow:0 0 22px rgba(89,112,255,.22);
-    flex:none;
-  }
-
-  .uni-line{
-    width:1px;
-    height:62px;
-    background:rgba(255,255,255,.65);
-  }
-
-  .uni-name{
-    text-align:left;
-  }
-
-  .uni-name strong{
-    display:block;
-    font-family:Georgia,"Times New Roman",serif;
-    font-size:25px;
-    line-height:1.05;
-    font-weight:700;
-  }
-
-  .uni-name span{
-    display:block;
-    margin-top:8px;
-    font-size:9px;
-    letter-spacing:.25em;
-    color:#b9c3e5;
-  }
-
-  /* Small decorative notes */
-  .doodle{
-    position:absolute;
-    color:#7485ff;
-    font-size:12px;
-    line-height:1.35;
-    font-weight:600;
-    letter-spacing:.04em;
-    opacity:.95;
-  }
-
-  .doodle.left{
-    top:42px;
-    left:4px;
-    transform:rotate(-7deg);
-  }
-
-  .doodle.right{
-    top:42px;
-    right:4px;
-    text-align:center;
-    letter-spacing:.18em;
-  }
-
-  .welcome{
-    margin-top:4px;
-    margin-bottom:24px;
-  }
-
-  .welcome-small{
-    font-size:15px;
-    letter-spacing:.38em;
-    margin-left:.38em;
-    color:#e4e9ff;
-    font-weight:500;
-  }
-
-  .welcome-main{
-    margin-top:13px;
-    font-size:clamp(3.25rem,15vw,5.4rem);
-    line-height:.88;
-    font-weight:900;
-    letter-spacing:-.045em;
-    background:linear-gradient(180deg,#ffffff 0%,#e9edff 52%,#c8d0ff 100%);
-    -webkit-background-clip:text;
-    background-clip:text;
-    color:transparent;
-    text-shadow:0 8px 35px rgba(124,143,255,.16);
-  }
-
-  .year{
-    margin-top:12px;
-    font-size:clamp(4.5rem,20vw,7rem);
-    line-height:.82;
-    font-weight:900;
-    letter-spacing:-.055em;
-    background:linear-gradient(135deg,#5ee1ff,#7e92ff 48%,#b7a2ff);
-    -webkit-background-clip:text;
-    background-clip:text;
-    color:transparent;
-  }
-
-  .section-title{
-    width:100%;
-    display:flex;
-    align-items:center;
-    gap:17px;
-    justify-content:center;
-    margin:24px 0 40px;
-  }
-
-  .section-title:before,
-  .section-title:after{
-    content:"";
-    height:1px;
-    flex:1;
-    max-width:90px;
-    background:linear-gradient(90deg,transparent,#6979ff);
-  }
-
-  .section-title:after{
-    background:linear-gradient(90deg,#6979ff,transparent);
-  }
-
-  .section-title span{
-    font-size:13px;
-    letter-spacing:.27em;
-    color:#d8def5;
-    white-space:nowrap;
-  }
-
-  .label{
-    font-size:20px;
-    color:#edf0ff;
-    margin-bottom:16px;
-  }
-
-  .number-box{
-    width:min(100%,430px);
-    padding:25px 20px 22px;
-    border:1px solid rgba(92,108,255,.7);
-    border-radius:38px;
-    background:linear-gradient(145deg,rgba(16,30,72,.65),rgba(7,15,43,.52));
-    box-shadow:
-      inset 0 0 35px rgba(78,98,255,.07),
-      0 0 35px rgba(54,78,255,.09);
-  }
-
-  .number{
-    font-size:clamp(5.6rem,27vw,8rem);
-    line-height:.88;
-    font-weight:900;
-    letter-spacing:.015em;
-    background:linear-gradient(180deg,#ffffff,#d9e0ff);
-    -webkit-background-clip:text;
-    background-clip:text;
-    color:transparent;
-    animation:pop .45s cubic-bezier(.2,.9,.3,1.2);
-  }
-
-  @keyframes pop{
-    from{transform:scale(.88);opacity:0}
-    to{transform:scale(1);opacity:1}
-  }
-
-  .pill{
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    gap:10px;
-    margin-top:40px;
-    padding:10px 24px;
-    border-radius:999px;
-    border:1.5px solid var(--ok);
-    color:var(--ok);
-    background:rgba(24,230,193,.055);
-    font-size:16px;
-    font-weight:650;
-    box-shadow:0 0 20px rgba(24,230,193,.06);
-  }
-
-  .check{
-    width:23px;
-    height:23px;
-    border-radius:50%;
-    background:var(--ok);
-    color:#06162a;
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    font-size:15px;
-    font-weight:900;
-  }
-
-  .pill.repeat{
-    color:#a9a0ff;
-    border-color:#7770ff;
-    background:rgba(119,112,255,.06);
-  }
-
-  .pill.repeat .check{
-    background:#9b91ff;
-  }
-
-  .note{
-    margin-top:27px;
-    color:#c3cbe5;
-    font-size:16px;
-    line-height:1.5;
-  }
-
-  .footer{
-    margin-top:auto;
-    width:100%;
-    padding-top:50px;
-    display:flex;
-    justify-content:space-between;
-    align-items:flex-end;
-    color:#7284ff;
-    font-size:16px;
-    text-align:left;
-  }
-
-  .footer .left-note{
-    transform:rotate(-5deg);
-    font-weight:600;
-    line-height:1.5;
-  }
-
-  .footer .building{
-    opacity:.72;
-    font-size:30px;
-    letter-spacing:.1em;
-  }
-
-  .error{
-    color:#ffb5c1;
-    font-size:16px;
-    line-height:1.55;
-    max-width:360px;
-  }
-
-  button{
-    margin-top:22px;
-    padding:12px 25px;
-    border:1px solid #7281ff;
-    border-radius:999px;
-    background:rgba(89,104,255,.12);
-    color:#dce1ff;
-    font-size:15px;
-    font-weight:650;
-    cursor:pointer;
-  }
-
-  .spinner{
-    width:44px;
-    height:44px;
-    margin:35px auto 20px;
-    border:3px solid rgba(255,255,255,.12);
-    border-top-color:#7d8cff;
-    border-radius:50%;
-    animation:spin .8s linear infinite;
-  }
-
-  @keyframes spin{to{transform:rotate(360deg)}}
-  .hidden{display:none}
-
-  @media(max-width:390px){
-    .page{padding-left:17px;padding-right:17px}
-    .university{margin-bottom:28px}
-    .logo{width:64px;height:64px;font-size:19px}
-    .uni-line{height:52px}
-    .uni-name strong{font-size:21px}
-    .uni-name span{font-size:7px}
-    .doodle{display:none}
-    .section-title{margin-bottom:32px}
-    .number-box{border-radius:30px}
+  /* Keep the composition visually stable on very short screens. */
+  @media (max-height: 650px) {
+    .number { font-size: 4.3rem; }
+    .status { min-height: 36px; }
   }
 </style>
 </head>
-
 <body>
-<main class="page">
-
-  <div class="doodle left">New Friends<br>New Stories<br>Same You<br>But Better! ✦</div>
-  <div class="doodle right">GOOD<br>VIBES<br>ONLY<br>⌣</div>
-
-  <header class="university">
-    <div class="logo">GEU</div>
-    <div class="uni-line"></div>
-    <div class="uni-name">
-      <strong>Graphic Era<br>University</strong>
-      <span>TRANSFORMING DREAMS<br>INTO REALITY</span>
-    </div>
-  </header>
-
-  <section class="welcome">
-    <div class="welcome-small">WELCOME TO</div>
-    <div class="welcome-main">FRESHERS</div>
-    <div class="year">2026</div>
-  </section>
-
-  <div class="section-title">
-    <span>FRESHERS CHECK-IN</span>
-  </div>
-
-  <div id="loading">
+<div class="page">
+  <div id="loading" class="loading">
     <div class="spinner"></div>
-    <div class="note">Getting your number…</div>
+    <div>Getting your number…</div>
   </div>
 
-  <section id="result" class="hidden">
-    <div class="label">Your number</div>
+  <div id="result" class="result hidden">
+    <div id="num" class="number">001</div>
 
-    <div class="number-box">
-      <div class="number" id="num">000</div>
-    </div>
-
-    <div class="pill" id="status">
+    <div id="status" class="status">
       <span class="check">✓</span>
-      <span>Checked in</span>
+      <span id="statusText">Checked in</span>
     </div>
 
-    <div class="note" id="resultNote">
+    <div id="resultNote" class="result-note">
       Screenshot this. Show it at the desk if asked.
     </div>
-  </section>
+  </div>
 
-  <section id="failure" class="hidden">
-    <div class="error" id="errText">Something went wrong.</div>
+  <div id="failure" class="failure">
+    <div id="errText">Could not reach the server.</div>
     <button onclick="location.reload()">Try again</button>
-  </section>
-
-  <footer class="footer">
-    <div class="left-note">GEU ♡<br>See you soon! :)</div>
-    <div class="building">⌂</div>
-  </footer>
-
-</main>
+  </div>
+</div>
 
 <script>
 (function () {
@@ -450,16 +202,14 @@
 
   function makeId() {
     if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
-
     var a = new Uint8Array(16);
-    if ((window.crypto || {}).getRandomValues) {
+    if (window.crypto && crypto.getRandomValues) {
       crypto.getRandomValues(a);
     } else {
       a.forEach(function (_, i) {
         a[i] = Math.floor(Math.random() * 256);
       });
     }
-
     return Array.from(a, function (b) {
       return b.toString(16).padStart(2, '0');
     }).join('');
@@ -468,33 +218,33 @@
   function getDeviceId() {
     var stored = null;
     try { stored = localStorage.getItem(KEY); } catch (e) {}
-
     var cookie = readCookie(KEY);
     var id = stored || cookie || makeId();
-
     try { localStorage.setItem(KEY, id); } catch (e) {}
     writeCookie(KEY, id);
-
     return id;
   }
 
-  function show(el) {
-    ['loading', 'result', 'failure'].forEach(function (i) {
-      document.getElementById(i).classList.toggle('hidden', i !== el);
-    });
+  function show(which) {
+    document.getElementById('loading').style.display =
+      which === 'loading' ? 'block' : 'none';
+    document.getElementById('result').classList.toggle('hidden', which !== 'result');
+    document.getElementById('failure').style.display =
+      which === 'failure' ? 'block' : 'none';
   }
 
   function checkIn(attempt) {
     attempt = attempt || 1;
+    show('loading');
 
     fetch('/api/checkin', {
       method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({deviceId: getDeviceId()})
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ deviceId: getDeviceId() })
     })
     .then(function (r) {
       return r.json().then(function (d) {
-        return {s: r.status, d: d};
+        return { s: r.status, d: d };
       });
     })
     .then(function (res) {
@@ -503,26 +253,23 @@
       document.getElementById('num').textContent = res.d.number;
 
       var status = document.getElementById('status');
+      var statusText = document.getElementById('statusText');
       var note = document.getElementById('resultNote');
 
       status.classList.remove('repeat');
 
       if (res.d.alreadyCheckedIn) {
-        status.innerHTML =
-          '<span class="check">✓</span><span>Already checked in</span>';
         status.classList.add('repeat');
-        note.textContent =
-          'This is the number you were given earlier.';
+        statusText.textContent = 'Already checked in';
+        note.textContent = 'This is the number you were given earlier.';
       } else {
-        status.innerHTML =
-          '<span class="check">✓</span><span>Checked in</span>';
-        note.textContent =
-          'Screenshot this. Show it at the desk if asked.';
+        statusText.textContent = 'Checked in';
+        note.textContent = 'Screenshot this. Show it at the desk if asked.';
       }
 
       show('result');
     })
-    .catch(function (err) {
+    .catch(function () {
       if (attempt < 4) {
         setTimeout(function () {
           checkIn(attempt + 1);

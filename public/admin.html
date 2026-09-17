@@ -1,1 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check-In Admin</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0; padding: 24px; background: #12121a; color: #eee;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  .sub { opacity: .55; font-size: .85rem; margin-bottom: 26px; }
+  .panel {
+    background: #1c1c28; border: 1px solid #2c2c3c;
+    border-radius: 14px; padding: 22px; margin-bottom: 18px;
+  }
+  .stats { display: flex; gap: 14px; flex-wrap: wrap; }
+  .stat { flex: 1; min-width: 150px; background: #1c1c28; border: 1px solid #2c2c3c;
+          border-radius: 14px; padding: 20px; }
+  .stat .v { font-size: 2.6rem; font-weight: 800; color: #ffd166; line-height: 1; }
+  .stat .k { font-size: .75rem; text-transform: uppercase; letter-spacing: .12em;
+             opacity: .55; margin-top: 8px; }
+  input {
+    width: 100%; padding: 11px 13px; border-radius: 9px;
+    border: 1px solid #3a3a4d; background: #14141e; color: #eee; font-size: .95rem;
+  }
+  label { display: block; font-size: .8rem; opacity: .6; margin: 0 0 6px; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+  .row > div { flex: 1; min-width: 220px; }
+  button, a.btn {
+    padding: 11px 20px; border: 0; border-radius: 9px; background: #ffd166;
+    color: #1a1730; font-weight: 700; font-size: .9rem; cursor: pointer;
+    text-decoration: none; display: inline-block;
+  }
+  button.ghost, a.ghost {
+    background: transparent; color: #ffd166; border: 1px solid #4a4a63;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { text-align: left; padding: 9px 6px; border-bottom: 1px solid #2a2a38; }
+  th { opacity: .5; font-weight: 600; font-size: .75rem; text-transform: uppercase; }
+  #qrBox { text-align: center; padding-top: 14px; }
+  #qrBox canvas, #qrBox img { background: #fff; padding: 16px; border-radius: 12px; }
+  .muted { opacity: .55; font-size: .82rem; line-height: 1.55; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Check-In Admin</h1>
+  <div class="sub">Live attendance count and QR code</div>
 
+  <div class="panel">
+    <label>Admin key</label>
+    <div class="row">
+      <div><input id="key" type="password" placeholder="Your ADMIN_KEY"></div>
+      <button onclick="start()">Connect</button>
+    </div>
+    <div class="muted" style="margin-top:10px">Stays in this browser only.</div>
+  </div>
+
+  <div id="dash" style="display:none">
+    <div class="stats">
+      <div class="stat"><div class="v" id="total">—</div><div class="k">Checked in</div></div>
+      <div class="stat"><div class="v" id="recent15">—</div><div class="k">Last 15 min</div></div>
+      <div class="stat"><div class="v" id="latest">—</div><div class="k">Latest number</div></div>
+    </div>
+
+    <div class="panel" style="margin-top:18px">
+      <div class="row">
+        <a id="csv" class="btn" href="#">Download CSV</a>
+        <button class="ghost" onclick="load()">Refresh now</button>
+      </div>
+      <div class="muted" style="margin-top:10px">Auto-refreshes every 10 seconds.</div>
+    </div>
+
+    <div class="panel">
+      <strong style="font-size:.95rem">Recent check-ins</strong>
+      <table style="margin-top:12px">
+        <thead><tr><th>Number</th><th>Time</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <strong style="font-size:.95rem;color:var(--warn,#ffb4a2)">Danger zone</strong>
+      <div class="muted" style="margin:8px 0 14px">
+        Wipes every check-in and restarts numbering at 001. Cannot be undone.
+        Only use this before an event starts, not while it's running.
+      </div>
+      <button class="ghost" style="border-color:#c0405a;color:#ff8a9e" onclick="resetCount()">
+        Reset count to 000
+      </button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <strong style="font-size:.95rem">QR code for posters</strong>
+    <div class="muted" style="margin:8px 0 14px">
+      This is the code students scan. Print it large — A3 or bigger for a gate.
+    </div>
+    <div class="row">
+      <div>
+        <label>URL to encode</label>
+        <input id="qrUrl">
+      </div>
+      <button onclick="makeQR()">Generate</button>
+    </div>
+    <div id="qrBox"></div>
+    <div id="qrActions" style="text-align:center;margin-top:14px;display:none">
+      <a id="dl" class="btn ghost" download="checkin-qr.png">Download PNG</a>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+var timer = null;
+
+document.getElementById('qrUrl').value = location.origin;
+
+function start() {
+  var k = document.getElementById('key').value.trim();
+  if (!k) return;
+  sessionStorage.setItem('adminKey', k);
+  document.getElementById('dash').style.display = 'block';
+  document.getElementById('csv').href = '/api/admin/export.csv?key=' + encodeURIComponent(k);
+  load();
+  if (timer) clearInterval(timer);
+  timer = setInterval(load, 10000);
+}
+
+function load() {
+  var k = sessionStorage.getItem('adminKey');
+  fetch('/api/admin/stats?key=' + encodeURIComponent(k))
+    .then(function (r) {
+      if (r.status === 401) throw new Error('Wrong admin key');
+      return r.json();
+    })
+    .then(function (d) {
+      document.getElementById('total').textContent = d.total;
+      document.getElementById('recent15').textContent = d.last15min;
+      document.getElementById('latest').textContent = d.recent[0] ? d.recent[0].number : '—';
+
+      document.getElementById('rows').innerHTML = d.recent.map(function (r) {
+        return '<tr><td><strong>' + r.number + '</strong></td><td>' +
+          new Date(r.at).toLocaleTimeString() + '</td></tr>';
+      }).join('');
+    })
+    .catch(function (e) {
+      alert(e.message);
+      if (timer) clearInterval(timer);
+    });
+}
+
+function makeQR() {
+  var url = document.getElementById('qrUrl').value.trim();
+  if (!url) return;
+
+  var box = document.getElementById('qrBox');
+  box.innerHTML = '';
+
+  new QRCode(box, {
+    text: url,
+    width: 420,
+    height: 420,
+    correctLevel: QRCode.CorrectLevel.H  // survives a bit of print damage
+  });
+
+  setTimeout(function () {
+    var canvas = box.querySelector('canvas');
+    var img = box.querySelector('img');
+    var data = canvas ? canvas.toDataURL('image/png') : (img ? img.src : null);
+    if (data) {
+      document.getElementById('dl').href = data;
+      document.getElementById('qrActions').style.display = 'block';
+    }
+  }, 350);
+}
+
+function resetCount() {
+  var k = sessionStorage.getItem('adminKey');
+  var sure = confirm(
+    'This deletes ALL check-ins and restarts numbering at 001.\n\n' +
+    'This cannot be undone. Are you sure?'
+  );
+  if (!sure) return;
+
+  fetch('/api/admin/reset?confirm=YES', {
+    method: 'POST',
+    headers: { 'x-admin-key': k }
+  })
+  .then(function (r) { return r.json(); })
+  .then(function (d) {
+    if (d.ok) {
+      alert('Reset complete. Next scan will be 001.');
+      load();
+    } else {
+      alert('Failed: ' + (d.error || 'unknown error'));
+    }
+  })
+  .catch(function () { alert('Could not reach server. Try again.'); });
+}
+
+if (sessionStorage.getItem('adminKey')) {
+  document.getElementById('key').value = sessionStorage.getItem('adminKey');
+  start();
+}
+</script>
+</body>
+</html>

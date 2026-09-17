@@ -68,10 +68,11 @@
     border-color: rgba(255,180,162,.35);
   }
   .welcome {
-    font-size: clamp(1.5rem, 6vw, 2.1rem);
-    font-weight: 800;
-    letter-spacing: .01em;
-    margin-bottom: 6px;
+    font-size: clamp(1.9rem, 8vw, 2.7rem);
+    font-weight: 900;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    margin-bottom: 34px;
     background: linear-gradient(100deg, #ffd166 0%, #fff2cf 30%, #ffd166 55%, #ff9f6b 100%);
     background-size: 220% auto;
     -webkit-background-clip: text;
@@ -83,12 +84,6 @@
   @keyframes shimmer {
     0%, 100% { background-position: 0% center; }
     50% { background-position: 100% center; }
-  }
-  .welcome-sub {
-    font-size: .85rem;
-    opacity: .6;
-    letter-spacing: .04em;
-    margin-bottom: 30px;
   }
   .error { color: var(--warn); font-size: 1rem; line-height: 1.55; }
   button {
@@ -103,7 +98,6 @@
 <body>
 <div class="card">
   <div class="welcome">Welcome to Freshers 2026</div>
-  <div class="welcome-sub">You're officially checked in</div>
   <div class="eyebrow">Freshers Check-In</div>
 
   <div id="loading">

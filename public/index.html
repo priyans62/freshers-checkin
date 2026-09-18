@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a24">
+<title>Freshers 2026 Check-In</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0a0920;
+    --bg-mid: #14123a;
+    --bg-purple: #241a52;
+    --accent-blue: #7fb3ff;
+    --accent-purple: #b39bff;
+    --ok: #34e0a1;
+    --text-dim: #a8a6c8;
+    --line: rgba(160, 150, 220, 0.35);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+    background:
+      radial-gradient(ellipse 700px 500px at -10% -10%, rgba(80,60,170,.55), transparent 60%),
+      radial-gradient(ellipse 700px 600px at 110% 105%, rgba(60,70,190,.5), transparent 60%),
+      linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-mid) 55%, var(--bg-purple) 100%);
+    color: #fff;
+    min-height: 100%;
+    position: relative;
+    overflow-x: hidden;
+    padding: 28px 22px 40px;
+  }
+
+  .corner {
+    position: fixed;
+    width: 260px; height: 260px;
+    pointer-events: none;
+    opacity: .5;
+    z-index: 0;
+  }
+  .corner.tl {
+    top: -90px; left: -90px;
+    background: conic-gradient(from 200deg, transparent 0deg, rgba(110,90,220,.55) 40deg, transparent 90deg);
+    border-radius: 50%;
+    filter: blur(2px);
+  }
+  .corner.br {
+    bottom: -100px; right: -100px;
+    background: conic-gradient(from 20deg, transparent 0deg, rgba(90,110,230,.5) 40deg, transparent 90deg);
+    border-radius: 50%;
+    filter: blur(2px);
+  }
+
+  .wrap { position: relative; z-index: 2; max-width: 480px; margin: 0 auto; }
+
+  .doodle-top {
+    font-family: 'Caveat', cursive;
+    font-size: 1.35rem;
+    line-height: 1.15;
+    color: #c9bfff;
+    transform: rotate(-6deg);
+    transform-origin: left top;
+    width: 150px;
+    margin-bottom: 4px;
+  }
+  .doodle-top .crown { font-size: 1.3rem; display: block; margin-bottom: 2px; }
+  .doodle-top .underline {
+    display: block; width: 90%; height: 2px; margin-top: 4px;
+    background: linear-gradient(90deg, #b39bff, transparent);
+  }
+
+  .good-vibes {
+    font-family: 'Poppins', sans-serif;
+    font-size: .68rem;
+    letter-spacing: .28em;
+    text-transform: uppercase;
+    color: #cfc8f0;
+    text-align: right;
+    line-height: 1.6;
+    position: absolute;
+    top: 28px; right: 22px;
+  }
+  .good-vibes .smile { display: block; text-align: right; font-size: 1rem; margin-top: 2px; }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 54px auto 40px;
+    justify-content: center;
+  }
+  .logo-slot {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.5);
+    display: flex; align-items: center; justify-content: center;
+    background: #ffffff;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .logo-slot img { width: 100%; height: 100%; object-fit: cover; }
+  .logo-slot svg { width: 60%; height: 60%; opacity: .6; }
+  .brand-divider { width: 1px; align-self: stretch; background: rgba(255,255,255,.35); }
+  .brand-text .name {
+    font-family: 'Poppins', serif;
+    font-weight: 700;
+    font-size: 1.2rem;
+    line-height: 1.15;
+  }
+  .brand-text .tagline {
+    font-size: .58rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  .headline { text-align: center; margin-bottom: 30px; }
+  .lead-in {
+    font-size: .85rem;
+    letter-spacing: .5em;
+    text-transform: uppercase;
+    color: #d8d3f5;
+    margin-bottom: 6px;
+    padding-left: .5em;
+  }
+  .event-name {
+    font-weight: 900;
+    font-size: clamp(2.6rem, 14vw, 4rem);
+    line-height: .95;
+    letter-spacing: .01em;
+    text-transform: uppercase;
+    background: linear-gradient(180deg, #ffffff 0%, #dcd8f5 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .event-year {
+    font-weight: 900;
+    font-size: clamp(2.6rem, 14vw, 4rem);
+    line-height: 1;
+    letter-spacing: .01em;
+    background: linear-gradient(100deg, #9fd0ff 0%, #c9b8ff 50%, #a9c4ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .divider-row {
+    display: flex; align-items: center; gap: 14px;
+    margin: 26px 0 34px;
+  }
+  .divider-row .line { flex: 1; height: 1px; background: var(--line); }
+  .divider-row .label {
+    font-size: .72rem; letter-spacing: .3em; text-transform: uppercase;
+    color: var(--text-dim); white-space: nowrap;
+  }
+
+  .status-block { text-align: center; }
+  .spinner {
+    width: 44px; height: 44px; margin: 30px auto;
+    border: 4px solid rgba(255,255,255,.15);
+    border-top-color: var(--accent-purple);
+    border-radius: 50%;
+    animation: spin .9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .label { font-size: .95rem; color: var(--text-dim); margin-bottom: 16px; }
+
+  .number-card {
+    border: 1.5px solid rgba(160,150,220,.5);
+    border-radius: 20px;
+    padding: 26px 20px;
+    background: linear-gradient(160deg, rgba(120,100,220,.14), rgba(80,90,200,.06));
+    box-shadow: 0 0 50px rgba(120,100,230,.12) inset;
+    margin-bottom: 26px;
+    animation: pop .45s cubic-bezier(.2,.9,.3,1.4);
+  }
+  @keyframes pop {
+    from { transform: scale(.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .number {
+    font-size: clamp(3.6rem, 20vw, 5.2rem);
+    font-weight: 800;
+    letter-spacing: .04em;
+    line-height: 1;
+    background: linear-gradient(160deg, #ffffff 0%, #cfd6ff 60%, #a9c4ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 20px; border-radius: 999px;
+    font-size: .9rem; font-weight: 600;
+    background: rgba(52,224,161,.14); color: var(--ok);
+    border: 1.5px solid rgba(52,224,161,.5);
+  }
+  .pill.repeat { background: rgba(255,180,162,.14); color: #ffb4a2; border-color: rgba(255,180,162,.5); }
+  .pill .dot {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--ok); color: #06231a;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .7rem; font-weight: 900;
+  }
+  .pill.repeat .dot { background: #ffb4a2; color: #4a1810; }
+
+  .note { margin-top: 22px; font-size: .88rem; color: var(--text-dim); line-height: 1.5; }
+
+  .error { color: #ffb4a2; font-size: 1rem; line-height: 1.55; text-align: center; }
+  button {
+    margin-top: 22px; padding: 13px 26px; font-size: 1rem; font-weight: 600;
+    border: 0; border-radius: 12px; background: var(--accent-purple); color: #1a1730;
+    cursor: pointer;
+  }
+  button:active { transform: scale(.97); }
+  .hidden { display: none; }
+
+  .signoff {
+    font-family: 'Caveat', cursive;
+    font-size: 1.5rem;
+    color: #b6a8f5;
+    line-height: 1.2;
+    margin-top: 50px;
+    transform: rotate(-4deg);
+  }
+  .signoff .heart { color: #ff8fa8; }
+  .signoff .underline {
+    display: block; width: 70px; height: 2px; margin: 2px 0 4px;
+    background: linear-gradient(90deg, #b39bff, transparent);
+  }
+
+  .building {
+    position: fixed;
+    bottom: -6px; right: -10px;
+    width: 260px;
+    max-width: 62vw;
+    opacity: .55;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  @media (min-width: 520px) {
+    body { padding: 40px; }
+  }
+</style>
+</head>
+<body>
+<div class="corner tl"></div>
+<div class="corner br"></div>
+
+<div class="good-vibes">
+  Good<br>Vibes<br>Only
+  <span class="smile">:)</span>
+</div>
+
+<div class="wrap">
+  <div class="doodle-top">
+    <span class="crown">&#9813;</span>
+    New Friends<br>
+    New Stories<br>
+    Same You<br>
+    But Better!
+    <span class="underline"></span>
+  </div>
+
+  <div class="brand">
+    <div class="logo-slot" id="logoSlot">
+      <img src="logo.webp" alt="Graphic Era University logo">
+    </div>
+    <div class="brand-divider"></div>
+    <div class="brand-text">
+      <div class="name">Graphic Era<br>University</div>
+      <div class="tagline">Transforming dreams into reality</div>
+    </div>
+  </div>
+
+  <div class="headline">
+    <div class="lead-in">Welcome to</div>
+    <div class="event-name">Freshers</div>
+    <div class="event-year">2026</div>
+  </div>
+
+  <div class="divider-row">
+    <div class="line"></div>
+    <div class="label">Freshers Check-In</div>
+    <div class="line"></div>
+  </div>
+
+  <div id="loading" class="status-block">
+    <div class="spinner"></div>
+    <div class="note">Getting your number…</div>
+  </div>
+
+  <div id="result" class="status-block hidden">
+    <div class="label">Your number</div>
+    <div class="number-card">
+      <div class="number" id="num">000</div>
+    </div>
+    <div class="pill" id="status"><span class="dot">&#10003;</span>Checked in</div>
+    <div class="note" id="resultNote">Screenshot this. Show it at the desk if asked.</div>
+  </div>
+
+  <div id="failure" class="status-block hidden">
+    <div class="error" id="errText">Something went wrong.</div>
+    <button onclick="location.reload()">Try again</button>
+  </div>
+
+  <div class="signoff">
+    GEU <span class="heart">&#10084;</span>
+    <span class="underline"></span>
+    See you soon!
+  </div>
+</div>
+
+<svg class="building" viewBox="0 0 300 260" xmlns="http://www.w3.org/2000/svg">
+  <g stroke="#9f95e6" stroke-width="1.3" fill="none" opacity="0.9">
+    <line x1="0" y1="255" x2="300" y2="255"/>
+    <rect x="70" y="60" width="140" height="195"/>
+    <rect x="130" y="15" width="20" height="45"/>
+    <circle cx="140" cy="10" r="5"/>
+    <line x1="70" y1="90" x2="210" y2="90"/>
+    <line x1="70" y1="120" x2="210" y2="120"/>
+    <line x1="70" y1="150" x2="210" y2="150"/>
+    <line x1="70" y1="180" x2="210" y2="180"/>
+    <line x1="70" y1="210" x2="210" y2="210"/>
+    <line x1="100" y1="60" x2="100" y2="255"/>
+    <line x1="130" y1="60" x2="130" y2="255"/>
+    <line x1="150" y1="60" x2="150" y2="255"/>
+    <line x1="180" y1="60" x2="180" y2="255"/>
+    <rect x="150" y="200" width="30" height="55"/>
+    <rect x="10" y="150" width="55" height="105"/>
+    <line x1="10" y1="175" x2="65" y2="175"/>
+    <line x1="10" y1="200" x2="65" y2="200"/>
+    <line x1="10" y1="225" x2="65" y2="225"/>
+    <line x1="35" y1="150" x2="35" y2="255"/>
+    <rect x="215" y="170" width="55" height="85"/>
+    <line x1="215" y1="195" x2="270" y2="195"/>
+    <line x1="215" y1="220" x2="270" y2="220"/>
+    <line x1="242" y1="170" x2="242" y2="255"/>
+  </g>
+</svg>
+
+<script>
+(function () {
+  var KEY = 'freshers_device_id';
+
+  function readCookie(name) {
+    var m = document.cookie.match('(^|; )' + name + '=([^;]*)');
+    return m ? decodeURIComponent(m[2]) : null;
+  }
+  function writeCookie(name, value) {
+    var d = new Date();
+    d.setFullYear(d.getFullYear() + 1);
+    document.cookie = name + '=' + encodeURIComponent(value) +
+      ';expires=' + d.toUTCString() + ';path=/;SameSite=Lax';
+  }
+
+  function makeId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    var a = new Uint8Array(16);
+    (window.crypto || {}).getRandomValues
+      ? crypto.getRandomValues(a)
+      : a.forEach(function (_, i) { a[i] = Math.floor(Math.random() * 256); });
+    return Array.from(a, function (b) {
+      return b.toString(16).padStart(2, '0');
+    }).join('');
+  }
+
+  function getDeviceId() {
+    var stored = null;
+    try { stored = localStorage.getItem(KEY); } catch (e) {}
+    var cookie = readCookie(KEY);
+    var id = stored || cookie || makeId();
+    try { localStorage.setItem(KEY, id); } catch (e) {}
+    writeCookie(KEY, id);
+    return id;
+  }
+
+  function show(el) {
+    ['loading', 'result', 'failure'].forEach(function (i) {
+      document.getElementById(i).classList.toggle('hidden', i !== el);
+    });
+  }
+
+  function checkIn(attempt) {
+    attempt = attempt || 1;
+
+    fetch('/api/checkin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ deviceId: getDeviceId() })
+    })
+    .then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); })
+    .then(function (res) {
+      if (!res.d.ok) throw new Error(res.d.error || 'Failed');
+
+      document.getElementById('num').textContent = res.d.number;
+
+      var status = document.getElementById('status');
+      var note = document.getElementById('resultNote');
+
+      if (res.d.alreadyCheckedIn) {
+        status.innerHTML = '<span class="dot">i</span>Already checked in';
+        status.classList.add('repeat');
+        note.textContent = 'This is the number you were given earlier.';
+      }
+      show('result');
+    })
+    .catch(function (err) {
+      if (attempt < 4) {
+        setTimeout(function () { checkIn(attempt + 1); }, attempt * 1500);
+        return;
+      }
+      document.getElementById('errText').textContent =
+        'Could not reach the server. Check your internet and try again.';
+      show('failure');
+    });
+  }
+
+  checkIn();
+})();
+</script>
+</body>
+</html>

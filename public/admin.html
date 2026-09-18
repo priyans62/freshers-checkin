@@ -3,266 +3,283 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#07102d">
+<meta name="theme-color" content="#0a0920">
 <title>Freshers 2026 | Admin</title>
-
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#050b20;
-    --panel:rgba(13,24,57,.78);
-    --border:rgba(91,111,255,.38);
-    --text:#f4f6ff;
-    --muted:#aab5d7;
-    --blue:#7382ff;
-    --cyan:#57dcff;
-    --gold:#ffd166;
-    --ok:#18e6c1;
-    --danger:#ff8fa3;
+  :root {
+    --bg-deep: #0a0920;
+    --bg-mid: #14123a;
+    --bg-purple: #241a52;
+    --panel: rgba(24, 20, 58, .55);
+    --border: rgba(160, 150, 220, .35);
+    --text: #f4f6ff;
+    --muted: #a8a6c8;
+    --accent-purple: #b39bff;
+    --accent-blue: #9fd0ff;
+    --gold: #ffd166;
+    --ok: #34e0a1;
+    --danger: #ff8fa3;
   }
 
-  *{box-sizing:border-box}
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
 
-  body{
-    margin:0;
-    min-height:100vh;
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
-    color:var(--text);
+  body {
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
     background:
-      radial-gradient(circle at 85% 5%,rgba(70,76,255,.28),transparent 25%),
-      radial-gradient(circle at 0 95%,rgba(45,94,255,.18),transparent 25%),
-      linear-gradient(145deg,#03081b,#081433 55%,#070c27);
-    padding:28px 18px;
+      radial-gradient(ellipse 700px 500px at -10% -10%, rgba(80,60,170,.5), transparent 60%),
+      radial-gradient(ellipse 700px 600px at 110% 105%, rgba(60,70,190,.45), transparent 60%),
+      linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-mid) 55%, var(--bg-purple) 100%);
+    padding: 30px 18px 50px;
   }
 
-  .wrap{
-    width:100%;
-    max-width:980px;
-    margin:auto;
+  .corner {
+    position: fixed;
+    width: 280px; height: 280px;
+    pointer-events: none;
+    opacity: .45;
+    z-index: 0;
+  }
+  .corner.tl {
+    top: -100px; left: -100px;
+    background: conic-gradient(from 200deg, transparent 0deg, rgba(110,90,220,.5) 40deg, transparent 90deg);
+    border-radius: 50%;
+    filter: blur(2px);
+  }
+  .corner.br {
+    bottom: -110px; right: -110px;
+    background: conic-gradient(from 20deg, transparent 0deg, rgba(90,110,230,.45) 40deg, transparent 90deg);
+    border-radius: 50%;
+    filter: blur(2px);
   }
 
-  .top{
-    text-align:center;
-    margin-bottom:28px;
+  .wrap { position: relative; z-index: 2; width: 100%; max-width: 980px; margin: auto; }
+
+  .top { text-align: center; margin-bottom: 30px; }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
   }
 
-  .brand{
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:12px;
+  .logo-slot {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.5);
+    background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .logo-slot img { width: 100%; height: 100%; object-fit: cover; }
+
+  .brand-divider { width: 1px; height: 40px; background: rgba(255,255,255,.3); }
+
+  .brand-text { text-align: left; }
+  .brand-text .name {
+    font-family: 'Poppins', serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    line-height: 1.15;
+  }
+  .brand-text .tagline {
+    font-size: .55rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 3px;
   }
 
-  .logo{
-    width:54px;
-    height:54px;
-    border:2px solid #e9edff;
-    border-radius:50%;
-    background:#fff;
-    color:#17245c;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-weight:900;
-    font-size:15px;
+  .eyebrow {
+    font-size: .7rem;
+    letter-spacing: .4em;
+    text-transform: uppercase;
+    color: #d8d3f5;
+    margin: 22px 0 4px;
+    padding-left: .4em;
   }
 
-  .brand-name{
-    text-align:left;
-    font-family:Georgia,"Times New Roman",serif;
-    font-size:22px;
-    line-height:1.05;
+  h1 {
+    margin: 0 0 6px;
+    font-weight: 900;
+    font-size: clamp(1.6rem, 5vw, 2.2rem);
+    letter-spacing: .01em;
+    background: linear-gradient(100deg, #ffffff 0%, #cfd6ff 55%, #a9c4ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 
-  h1{
-    margin:24px 0 5px;
-    font-size:28px;
+  .sub { color: var(--muted); font-size: .88rem; }
+
+  .panel, .stat {
+    background: var(--panel);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 0 40px rgba(120,100,230,.08) inset;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
   }
 
-  .sub{
-    color:var(--muted);
-    font-size:14px;
+  .panel { padding: 22px; margin-bottom: 18px; }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 18px;
   }
 
-  .panel,.stat{
-    background:var(--panel);
-    border:1px solid var(--border);
-    border-radius:20px;
-    box-shadow:inset 0 0 35px rgba(75,95,255,.04);
-    backdrop-filter:blur(12px);
+  .stat { padding: 20px; }
+
+  .stat .v {
+    font-size: 2.5rem;
+    font-weight: 800;
+    line-height: 1;
+    background: linear-gradient(160deg, #ffffff 0%, #cfd6ff 60%, #a9c4ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .stat:first-child .v {
+    background: linear-gradient(100deg, var(--gold) 0%, #fff2cf 40%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 
-  .panel{
-    padding:22px;
-    margin-bottom:18px;
+  .stat .k {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: .68rem;
+    text-transform: uppercase;
+    letter-spacing: .14em;
   }
 
-  .stats{
-    display:grid;
-    grid-template-columns:repeat(3,1fr);
-    gap:15px;
+  label { display: block; color: var(--muted); font-size: .8rem; margin-bottom: 7px; }
+
+  input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 11px;
+    border: 1.5px solid rgba(160,150,220,.4);
+    background: rgba(6, 6, 24, .55);
+    color: #fff;
+    outline: none;
+    font-size: .95rem;
+    font-family: inherit;
+  }
+  input::placeholder { color: #6f6c96; }
+  input:focus { border-color: var(--accent-purple); }
+
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+  .row > div { flex: 1; min-width: 220px; }
+
+  button, a.btn {
+    padding: 12px 22px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(180,160,255,.6);
+    background: linear-gradient(135deg, #8b78ff, #6575ff);
+    color: #fff;
+    font-weight: 700;
+    font-size: .88rem;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    font-family: inherit;
+  }
+  button:active, a.btn:active { transform: scale(.97); }
+
+  button.ghost, a.ghost {
+    background: transparent;
+    color: var(--accent-purple);
+    border-color: rgba(160,150,220,.5);
   }
 
-  .stat{
-    padding:20px;
+  button.danger {
+    border-color: rgba(255,143,163,.6);
+    color: var(--danger);
+    background: rgba(255,75,105,.08);
   }
 
-  .stat .v{
-    font-size:2.7rem;
-    font-weight:850;
-    color:#dce2ff;
-    line-height:1;
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  th, td { padding: 11px 8px; text-align: left; border-bottom: 1px solid rgba(160,150,220,.18); }
+  th {
+    color: var(--muted);
+    font-size: .68rem;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    font-weight: 600;
+  }
+  td { color: #e8ebfa; font-size: .92rem; }
+  td strong {
+    background: linear-gradient(100deg, var(--gold), #fff2cf);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 
-  .stat:first-child .v{
-    color:var(--gold);
-  }
+  .muted { color: var(--muted); font-size: .82rem; line-height: 1.55; }
 
-  .stat .k{
-    margin-top:9px;
-    color:var(--muted);
-    font-size:.72rem;
-    text-transform:uppercase;
-    letter-spacing:.14em;
+  .section-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
   }
+  .section-head strong { font-size: .95rem; }
+  .danger-title { color: var(--danger); font-size: .95rem; font-weight: 700; }
 
-  label{
-    display:block;
-    color:var(--muted);
-    font-size:.8rem;
-    margin-bottom:7px;
+  #qrBox { text-align: center; padding-top: 16px; }
+  #qrBox canvas, #qrBox img {
+    background: #fff;
+    padding: 16px;
+    border-radius: 16px;
+    max-width: 100%;
+    height: auto;
+    box-shadow: 0 0 40px rgba(120,100,230,.2);
   }
+  #qrActions { text-align: center; margin-top: 14px; }
 
-  input{
-    width:100%;
-    padding:12px 14px;
-    border-radius:11px;
-    border:1px solid rgba(103,121,255,.38);
-    background:rgba(2,8,25,.65);
-    color:#fff;
-    outline:none;
-    font-size:.95rem;
-  }
-
-  input:focus{
-    border-color:#7888ff;
-  }
-
-  .row{
-    display:flex;
-    gap:12px;
-    flex-wrap:wrap;
-    align-items:flex-end;
-  }
-
-  .row>div{
-    flex:1;
-    min-width:220px;
-  }
-
-  button,a.btn{
-    padding:12px 20px;
-    border-radius:999px;
-    border:1px solid #7181ff;
-    background:linear-gradient(135deg,#6575ff,#8b78ff);
-    color:white;
-    font-weight:700;
-    font-size:.9rem;
-    cursor:pointer;
-    text-decoration:none;
-    display:inline-block;
-  }
-
-  button.ghost,a.ghost{
-    background:rgba(93,109,255,.07);
-    color:#bdc6ff;
-  }
-
-  button.danger{
-    border-color:rgba(255,100,130,.6);
-    color:var(--danger);
-    background:rgba(255,75,105,.05);
-  }
-
-  table{
-    width:100%;
-    border-collapse:collapse;
-    margin-top:12px;
-  }
-
-  th,td{
-    padding:11px 8px;
-    text-align:left;
-    border-bottom:1px solid rgba(100,112,160,.18);
-  }
-
-  th{
-    color:#8793b8;
-    font-size:.72rem;
-    text-transform:uppercase;
-    letter-spacing:.1em;
-  }
-
-  td{
-    color:#e8ebfa;
-  }
-
-  .muted{
-    color:var(--muted);
-    font-size:.82rem;
-    line-height:1.55;
-  }
-
-  .section-head{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:10px;
-  }
-
-  #qrBox{
-    text-align:center;
-    padding-top:16px;
-  }
-
-  #qrBox canvas,#qrBox img{
-    background:#fff;
-    padding:16px;
-    border-radius:16px;
-    max-width:100%;
-    height:auto;
-  }
-
-  #qrActions{
-    text-align:center;
-    margin-top:14px;
-  }
-
-  @media(max-width:650px){
-    .stats{grid-template-columns:1fr}
-    .panel{padding:18px}
-    h1{font-size:24px}
+  @media (max-width: 650px) {
+    .stats { grid-template-columns: 1fr; }
+    .panel { padding: 18px; }
   }
 </style>
 </head>
 
 <body>
+<div class="corner tl"></div>
+<div class="corner br"></div>
+
 <div class="wrap">
 
   <header class="top">
     <div class="brand">
-      <div class="logo">GEU</div>
-      <div class="brand-name">Graphic Era<br>University</div>
+      <div class="logo-slot">
+        <img src="logo.webp" alt="Graphic Era University logo">
+      </div>
+      <div class="brand-divider"></div>
+      <div class="brand-text">
+        <div class="name">Graphic Era<br>University</div>
+        <div class="tagline">Transforming dreams into reality</div>
+      </div>
     </div>
-    <h1>Freshers 2026 — Check-In Admin</h1>
+    <div class="eyebrow">Freshers Check-In</div>
+    <h1>2026 Admin Dashboard</h1>
     <div class="sub">Live attendance, recent check-ins and QR management</div>
   </header>
 
   <div class="panel">
     <label>Admin key</label>
     <div class="row">
-      <div>
-        <input id="key" type="password" placeholder="Your ADMIN_KEY">
-      </div>
+      <div><input id="key" type="password" placeholder="Your ADMIN_KEY"></div>
       <button onclick="start()">Connect</button>
     </div>
     <div class="muted" style="margin-top:10px">The key stays in this browser session only.</div>
@@ -275,19 +292,17 @@
         <div class="v" id="total">—</div>
         <div class="k">Checked in</div>
       </div>
-
       <div class="stat">
         <div class="v" id="recent15">—</div>
         <div class="k">Last 15 minutes</div>
       </div>
-
       <div class="stat">
         <div class="v" id="latest">—</div>
         <div class="k">Latest number</div>
       </div>
     </div>
 
-    <div class="panel" style="margin-top:18px">
+    <div class="panel">
       <div class="row">
         <a id="csv" class="btn" href="#">Download CSV</a>
         <button class="ghost" onclick="load()">Refresh now</button>
@@ -300,36 +315,28 @@
         <strong>Recent check-ins</strong>
         <span class="muted">Latest activity</span>
       </div>
-
       <table>
-        <thead>
-          <tr><th>Number</th><th>Time</th></tr>
-        </thead>
+        <thead><tr><th>Number</th><th>Time</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
     </div>
 
     <div class="panel">
-      <strong style="color:#ff9bad">Danger zone</strong>
+      <div class="danger-title">Danger zone</div>
       <div class="muted" style="margin:8px 0 14px">
         Deletes every check-in and restarts numbering at 001.
         This cannot be undone. Use only before the event starts.
       </div>
-
-      <button class="danger" onclick="resetCount()">
-        Reset count to 000
-      </button>
+      <button class="danger" onclick="resetCount()">Reset count to 000</button>
     </div>
   </div>
 
   <div class="panel">
     <strong>QR code for posters</strong>
-
     <div class="muted" style="margin:8px 0 14px">
       Students scan this QR code to open the check-in page.
       For a gate/poster, print it large.
     </div>
-
     <div class="row">
       <div>
         <label>URL to encode</label>
@@ -337,123 +344,112 @@
       </div>
       <button onclick="makeQR()">Generate QR</button>
     </div>
-
     <div id="qrBox"></div>
-
     <div id="qrActions">
-      <a id="dl" class="btn ghost" download="freshers-2026-checkin-qr.png">
-        Download PNG
-      </a>
+      <a id="dl" class="btn ghost" download="freshers-2026-checkin-qr.png">Download PNG</a>
     </div>
   </div>
 
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-
 <script>
 var timer = null;
 
 document.getElementById('qrUrl').value = location.origin;
 
-function start(){
+function start() {
   var k = document.getElementById('key').value.trim();
-  if(!k) return;
+  if (!k) return;
 
-  sessionStorage.setItem('adminKey',k);
-  document.getElementById('dash').style.display='block';
-  document.getElementById('csv').href =
-    '/api/admin/export.csv?key='+encodeURIComponent(k);
+  sessionStorage.setItem('adminKey', k);
+  document.getElementById('dash').style.display = 'block';
+  document.getElementById('csv').href = '/api/admin/export.csv?key=' + encodeURIComponent(k);
 
   load();
 
-  if(timer) clearInterval(timer);
-  timer=setInterval(load,10000);
+  if (timer) clearInterval(timer);
+  timer = setInterval(load, 10000);
 }
 
-function load(){
-  var k=sessionStorage.getItem('adminKey');
+function load() {
+  var k = sessionStorage.getItem('adminKey');
 
-  fetch('/api/admin/stats?key='+encodeURIComponent(k))
-    .then(function(r){
-      if(r.status===401) throw new Error('Wrong admin key');
+  fetch('/api/admin/stats?key=' + encodeURIComponent(k))
+    .then(function (r) {
+      if (r.status === 401) throw new Error('Wrong admin key');
       return r.json();
     })
-    .then(function(d){
-      document.getElementById('total').textContent=d.total;
-      document.getElementById('recent15').textContent=d.last15min;
-      document.getElementById('latest').textContent=
-        d.recent[0] ? d.recent[0].number : '—';
+    .then(function (d) {
+      document.getElementById('total').textContent = d.total;
+      document.getElementById('recent15').textContent = d.last15min;
+      document.getElementById('latest').textContent = d.recent[0] ? d.recent[0].number : '—';
 
-      document.getElementById('rows').innerHTML=d.recent.map(function(r){
-        return '<tr><td><strong>'+r.number+
-          '</strong></td><td>'+new Date(r.at).toLocaleTimeString()+
-          '</td></tr>';
+      document.getElementById('rows').innerHTML = d.recent.map(function (r) {
+        return '<tr><td><strong>' + r.number + '</strong></td><td>' +
+          new Date(r.at).toLocaleTimeString() + '</td></tr>';
       }).join('');
     })
-    .catch(function(e){
+    .catch(function (e) {
       alert(e.message);
-      if(timer) clearInterval(timer);
+      if (timer) clearInterval(timer);
     });
 }
 
-function makeQR(){
-  var url=document.getElementById('qrUrl').value.trim();
-  if(!url) return;
+function makeQR() {
+  var url = document.getElementById('qrUrl').value.trim();
+  if (!url) return;
 
-  var box=document.getElementById('qrBox');
-  box.innerHTML='';
+  var box = document.getElementById('qrBox');
+  box.innerHTML = '';
 
-  new QRCode(box,{
-    text:url,
-    width:420,
-    height:420,
-    correctLevel:QRCode.CorrectLevel.H
+  new QRCode(box, {
+    text: url,
+    width: 420,
+    height: 420,
+    correctLevel: QRCode.CorrectLevel.H
   });
 
-  setTimeout(function(){
-    var canvas=box.querySelector('canvas');
-    var img=box.querySelector('img');
-
-    var data=canvas ? canvas.toDataURL('image/png') :
-      (img ? img.src : null);
-
-    if(data){
-      document.getElementById('dl').href=data;
+  setTimeout(function () {
+    var canvas = box.querySelector('canvas');
+    var img = box.querySelector('img');
+    var data = canvas ? canvas.toDataURL('image/png') : (img ? img.src : null);
+    if (data) {
+      document.getElementById('dl').href = data;
     }
-  },350);
+  }, 350);
 }
 
-function resetCount(){
-  var k=sessionStorage.getItem('adminKey');
+function resetCount() {
+  var k = sessionStorage.getItem('adminKey');
 
-  var sure=confirm(
-    'This deletes ALL check-ins and restarts numbering at 001.\n\n'+
+  var sure = confirm(
+    'This deletes ALL check-ins and restarts numbering at 001.\n\n' +
     'This cannot be undone. Are you sure?'
   );
 
-  if(!sure) return;
+  if (!sure) return;
 
-  fetch('/api/admin/reset?confirm=YES',{
-    method:'POST',
-    headers:{'x-admin-key':k}
+  fetch('/api/admin/reset?confirm=YES', {
+    method: 'POST',
+    headers: { 'x-admin-key': k }
   })
-  .then(function(r){return r.json();})
-  .then(function(d){
-    if(d.ok){
+  .then(function (r) { return r.json(); })
+  .then(function (d) {
+    if (d.ok) {
       alert('Reset complete. Next scan will be 001.');
       load();
-    }else{
-      alert('Failed: '+(d.error || 'unknown error'));
+    } else {
+      alert('Failed: ' + (d.error || 'unknown error'));
     }
   })
-  .catch(function(){
+  .catch(function () {
     alert('Could not reach server. Try again.');
   });
 }
 
-if(sessionStorage.getItem('adminKey')){
-  document.getElementById('key').value=sessionStorage.getItem('adminKey');
+if (sessionStorage.getItem('adminKey')) {
+  document.getElementById('key').value = sessionStorage.getItem('adminKey');
   start();
 }
 </script>

@@ -195,6 +195,37 @@
     color: transparent;
   }
 
+  .number-card.repeat {
+    border-color: rgba(255, 100, 100, .7);
+    background: linear-gradient(160deg, rgba(220,60,60,.18), rgba(180,50,50,.08));
+    box-shadow: 0 0 50px rgba(220,60,60,.15) inset;
+  }
+  .number-card.repeat .number {
+    background: linear-gradient(160deg, #ffdada 0%, #ffb0ae 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .repeat-banner {
+    background: #b3261e;
+    color: #fff;
+    font-weight: 700;
+    font-size: .95rem;
+    padding: 10px 14px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+    animation: shake .4s ease;
+    box-shadow: 0 0 24px rgba(220,40,40,.5);
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-4px); }
+    40% { transform: translateX(4px); }
+    60% { transform: translateX(-3px); }
+    80% { transform: translateX(3px); }
+  }
+
   .pill {
     display: inline-flex; align-items: center; gap: 8px;
     padding: 9px 20px; border-radius: 999px;
@@ -299,8 +330,11 @@
   </div>
 
   <div id="result" class="status-block hidden">
+    <div id="repeatBanner" class="repeat-banner hidden">
+      &#9888; Coupon already collected
+    </div>
     <div class="label">Your number</div>
-    <div class="number-card">
+    <div class="number-card" id="numberCard">
       <div class="number" id="num">000</div>
     </div>
     <div class="pill" id="status"><span class="dot">&#10003;</span>Checked in</div>
@@ -409,7 +443,9 @@
       if (res.d.alreadyCheckedIn) {
         status.innerHTML = '<span class="dot">i</span>Already checked in';
         status.classList.add('repeat');
-        note.textContent = 'This is the number you were given earlier.';
+        note.textContent = 'This is the number you were given earlier. No second coupon.';
+        document.getElementById('repeatBanner').classList.remove('hidden');
+        document.getElementById('numberCard').classList.add('repeat');
       }
       show('result');
     })
